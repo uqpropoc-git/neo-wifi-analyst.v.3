@@ -1,0 +1,9 @@
+{
+  "name":"NEO WiFi Analyst",
+  "short_name":"NEO WiFi",
+  "start_url":"../index.html",
+  "display":"standalone",
+  "background_color":"#f4f8fb",
+  "theme_color":"#071a2d",
+  "description":"Professional Wireless Network Analysis"
+}

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071a2d">
+  <meta name="description" content="NEO WiFi Analyst - Professional Wireless Network Analysis">
+  <link rel="manifest" href="pwa/manifest.json">
+  <link rel="stylesheet" href="css/app.css">
+  <title>NEO WiFi Analyst</title>
+</head>
+<body>
+  <div id="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <div><strong>NEO</strong><span>WiFi Analyst</span></div>
+      </div>
+      <nav>
+        <button class="nav-item active" data-page="dashboard">⌂ <span>Dashboard</span></button>
+        <button class="nav-item" data-page="scanner">◉ <span>WiFi Scanner</span></button>
+        <button class="nav-item" data-page="networks">▦ <span>Networks</span></button>
+        <button class="nav-item" data-page="channels">⌁ <span>Channel Analysis</span></button>
+        <button class="nav-item" data-page="recommendations">★ <span>Recommendations</span></button>
+        <button class="nav-item" data-page="device">▣ <span>Device Info</span></button>
+        <button class="nav-item" data-page="history">◷ <span>Scan History</span></button>
+        <button class="nav-item" data-page="reports">▤ <span>Reports</span></button>
+        <button class="nav-item" data-page="settings">⚙ <span>Settings</span></button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="status-dot"></div>
+        <span id="backendStatus">Backend checking...</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="mobileMenu" aria-label="Menu">☰</button>
+        <div>
+          <div class="eyebrow">WIRELESS NETWORK ANALYSIS</div>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="top-actions">
+          <span class="scanner-state" id="scannerState">● Scanner Ready</span>
+          <button class="btn secondary" id="demoScanBtn">Demo Scan</button>
+          <button class="btn primary" id="scanBtn">Start Scan</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <div id="toast" class="toast" role="status"></div>
+
+        <section class="page active" id="page-dashboard">
+          <div class="hero">
+            <div>
+              <div class="hero-kicker">NEO WIRELESS INTELLIGENCE</div>
+              <h2>See your wireless environment at a glance.</h2>
+              <p>Analyze signal strength, channel density, interference and recommended channels from one professional workspace.</p>
+              <div class="hero-actions">
+                <button class="btn primary" data-page-jump="scanner">Analyze WiFi</button>
+                <button class="btn ghost" data-page-jump="reports">View Reports</button>
+              </div>
+            </div>
+            <div class="health-ring" id="healthRing">
+              <div><strong id="healthScore">—</strong><span>Wireless Health</span></div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card"><span>Total Networks</span><strong id="statTotal">0</strong><small>Detected / imported</small></div>
+            <div class="stat-card"><span>2.4 GHz</span><strong id="stat24">0</strong><small>Networks</small></div>
+            <div class="stat-card"><span>5 GHz</span><strong id="stat5">0</strong><small>Networks</small></div>
+            <div class="stat-card"><span>6 GHz</span><strong id="stat6">0</strong><small>Networks</small></div>
+            <div class="stat-card accent"><span>Best 2.4 GHz</span><strong id="statBest24">—</strong><small>Recommended channel</small></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><div><span class="eyebrow">CHANNEL ENVIRONMENT</span><h3>Channel Density</h3></div></div>
+              <canvas id="channelChart" height="220"></canvas>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><span class="eyebrow">SIGNAL QUALITY</span><h3>RSSI Distribution</h3></div></div>
+              <canvas id="rssiChart" height="220"></canvas>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><div><span class="eyebrow">RECOMMENDATION</span><h3>Best Channels</h3></div><button class="text-btn" data-page-jump="recommendations">Details →</button></div>
+              <div id="bestChannels" class="recommend-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><span class="eyebrow">LATEST SCAN</span><h3>Scan Summary</h3></div></div>
+              <div id="latestSummary" class="empty">No scan yet.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-scanner">
+          <div class="section-title"><div><div class="eyebrow">SCANNER</div><h2>WiFi Scanner</h2><p>Start a scan, import supported results, or use demo data for testing.</p></div></div>
+          <div class="scanner-panel">
+            <div class="scanner-orb">⌁</div>
+            <h3 id="scanHeadline">Ready to scan</h3>
+            <p id="scanMessage">Browser WiFi scanning depends on device and OS permissions. Use a supported scanner bridge or import scan data when direct scanning is unavailable.</p>
+            <div class="progress"><div id="scanProgress"></div></div>
+            <div class="hero-actions">
+              <button class="btn primary" id="scannerStart">Start Scan</button>
+              <button class="btn secondary" id="importBtn">Import JSON</button>
+              <button class="btn secondary" id="scannerDemo">Load Demo Data</button>
+            </div>
+            <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+          </div>
+          <div class="notice"><strong>Important:</strong> a normal web browser cannot universally perform passive WiFi scanning of all nearby access points. NEO WiFi Analyst therefore supports browser-safe information, imported results, and a native/Android scanner bridge.</div>
+        </section>
+
+        <section class="page" id="page-networks">
+          <div class="section-title"><div><div class="eyebrow">NETWORK INVENTORY</div><h2>Networks</h2></div><div class="filters"><input id="networkSearch" class="input" placeholder="Search SSID / BSSID"><select id="bandFilter" class="select"><option value="all">All bands</option><option>2.4 GHz</option><option>5 GHz</option><option>6 GHz</option></select></div></div>
+          <div class="table-wrap"><table><thead><tr><th>SSID</th><th>BSSID</th><th>RSSI</th><th>Channel</th><th>Band</th><th>Width</th><th>Security</th><th>Signal</th></tr></thead><tbody id="networkTable"></tbody></table></div>
+        </section>
+
+        <section class="page" id="page-channels">
+          <div class="section-title"><div><div class="eyebrow">RF ENVIRONMENT</div><h2>Channel Analysis</h2><p>Visualize network density and potential overlap by band.</p></div><div class="tabs" id="channelTabs"><button class="tab active" data-band="2.4 GHz">2.4 GHz</button><button class="tab" data-band="5 GHz">5 GHz</button><button class="tab" data-band="6 GHz">6 GHz</button></div></div>
+          <div class="card"><canvas id="rfChart" height="380"></canvas></div>
+          <div class="grid-3" id="channelCards"></div>
+        </section>
+
+        <section class="page" id="page-recommendations">
+          <div class="section-title"><div><div class="eyebrow">INTELLIGENCE</div><h2>Recommendations</h2><p>Channel recommendations calculated from the current scan dataset.</p></div></div>
+          <div id="recommendationCards" class="recommend-grid"></div>
+        </section>
+
+        <section class="page" id="page-device">
+          <div class="section-title"><div><div class="eyebrow">ENDPOINT</div><h2>Device Information</h2><p>Information exposed by the browser and connection APIs.</p></div></div>
+          <div id="deviceGrid" class="info-grid"></div>
+        </section>
+
+        <section class="page" id="page-history">
+          <div class="section-title"><div><div class="eyebrow">HISTORY</div><h2>Scan History</h2></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Scan ID</th><th>Date</th><th>Networks</th><th>2.4 GHz</th><th>5 GHz</th><th>6 GHz</th><th>Best</th><th></th></tr></thead><tbody id="historyTable"></tbody></table></div>
+        </section>
+
+        <section class="page" id="page-reports">
+          <div class="section-title"><div><div class="eyebrow">DOCUMENTS</div><h2>Reports</h2><p>Create a print-ready A4 wireless assessment.</p></div><button class="btn primary" id="pdfBtn">Export PDF</button></div>
+          <div class="report-preview" id="reportPreview"></div>
+        </section>
+
+        <section class="page" id="page-settings">
+          <div class="section-title"><div><div class="eyebrow">CONFIGURATION</div><h2>Settings</h2></div></div>
+          <div class="card form-card">
+            <label>Google Apps Script Web App URL<input class="input" id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
+            <label>Public API Token (optional)<input class="input" id="apiToken" type="password" placeholder="Leave empty if backend token is disabled"></label>
+            <label>Regulatory Domain<select class="select" id="regDomain"><option>Indonesia</option><option>Europe</option><option>United States</option><option>Japan</option></select></label>
+            <label>Theme<select class="select" id="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></label>
+            <div class="hero-actions"><button class="btn primary" id="saveSettings">Save Settings</button><button class="btn secondary" id="testApi">Test API</button></div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+<script src="js/register-sw.js"></script>
+</body>
+</html>
